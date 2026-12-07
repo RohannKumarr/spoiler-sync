@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spoiler-Sync – your phone shouldn’t spoil your stream</title>
+<style>
+:root{--bg:#f7f4ee;--card:#fff;--ink:#1c1a17;--mute:#716b61;--line:#e5ded1;--acc:#0a7d5a;--bad:#d23b2a;--soft:#efe9dc;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121411;--card:#1b1e1a;--ink:#f1efe8;--mute:#a2a698;--line:#2f342d;--soft:#252923;--acc:#3ddc9a;--bad:#ff6b57;--on:#0b1a13}}
+:root[data-theme="dark"]{--bg:#121411;--card:#1b1e1a;--ink:#f1efe8;--mute:#a2a698;--line:#2f342d;--soft:#252923;--acc:#3ddc9a;--bad:#ff6b57;--on:#0b1a13}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:18px 14px 50px}
+h1{font:800 30px/1.05 Georgia,serif;margin:0 0 6px}h1 i{color:var(--acc)}
+.sub{color:var(--mute);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;display:flex;justify-content:space-between}
+.note{font-size:12.5px;color:var(--mute);margin:6px 0 0}
+button{font:inherit;cursor:pointer}
+.go{border:0;border-radius:12px;background:var(--acc);color:var(--on);font-weight:700;padding:12px 16px}
+.go:disabled{opacity:.55}.ghost{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:12px;padding:10px 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:100%}
+.sw button{flex:1;border:0;padding:12px;background:var(--soft);color:var(--ink);font-weight:700}
+.sw button[aria-pressed=true].off{background:var(--bad);color:#fff}.sw button[aria-pressed=true].on{background:var(--acc);color:var(--on)}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.stage{grid-template-columns:1fr}}
+.tv{background:#0d1210;color:#d8f5e6;border-radius:14px;padding:14px;font:600 14px ui-monospace,Menlo,monospace;min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+.tv small{color:#7fb59b;font-weight:400}
+.phone{background:#0b0e12;border:6px solid #272b33;border-radius:30px;padding:14px 10px;height:440px;display:flex;flex-direction:column;overflow:hidden;color:#fff;width:100%;max-width:310px;margin:0 auto}
+.time{text-align:center;font:300 40px system-ui;margin:2px 0 8px}
+.pill{text-align:center;font-size:12px;border-radius:999px;padding:5px 10px;margin:0 auto 8px;width:max-content;background:#17352a;color:#6df0b4}
+.pill.off{background:#3a1b17;color:#ff8c7d}
+.n{background:#ffffff1c;border-radius:14px;padding:8px 10px;margin-bottom:6px;font-size:13px}
+.n b{display:block;font-size:11px;opacity:.75;font-weight:600}.n.sp{border-left:3px solid #ff5a47}.n.rel{border-left:3px solid #3ddc9a}
+.n em{display:block;font-size:11px;opacity:.8;margin-top:3px;font-style:normal}
+.n.a{animation:in .3s}#nl{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}#nl::-webkit-scrollbar{display:none}#mute{flex:none;margin:6px 0 0;display:none}@keyframes in{from{opacity:0;transform:translateY(-6px)}to{opacity:1}}
+.stat{display:flex;gap:10px;margin-top:10px}.stat div{flex:1;text-align:center;font-size:12px;color:var(--mute)}.stat b{display:block;font:800 26px Georgia,serif}
+.cal{display:none;margin-top:10px;text-align:center}.cal .box{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.cal .b{width:110px;padding:14px 6px;border-radius:12px;background:var(--soft);font-size:13px;font-weight:700}.cal .b.lit{background:var(--acc);color:var(--on)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-size:11px;text-transform:uppercase}
+.y{color:var(--acc);font-weight:700}.m{color:#c98a00;font-weight:700}.x{color:var(--bad);font-weight:700}
+</style></head><body><main>
+<h1>Spoiler<i>-Sync</i></h1>
+<p class="sub">Your stream is 15 seconds behind the match. Your phone isn’t. Spoiler-Sync holds the notifications that would spoil what you haven’t seen yet, and lets everything else through.</p>
+
+<div class="card">
+<p class="lbl"><span>1 · Measure your delay (once)</span><span>Delay: <b id="dv">15</b>s</span></p>
+<div class="row"><button class="ghost" id="calb">⏱ Measure my delay</button><span class="note" style="margin:0">or drag →</span><input id="delay" type="range" min="5" max="30" value="15" style="flex:1;min-width:110px;accent-color:var(--acc)"></div>
+<div class="cal" id="cal"><div class="box"><div class="b" id="cb1">📱 Phone buzz</div><div class="b" id="cb2">📺 Your TV</div></div><div id="ct" class="note">Tap the moment your TV shows the same ball your phone buzzed for.</div><button class="go" id="ctap">My TV just showed it</button></div>
+</div>
+
+<div class="card">
+<p class="lbl"><span>2 · Switch Spoiler-Sync</span></p>
+<div class="sw"><button class="off" id="mOff" aria-pressed="true">OFF: phone as usual</button><button class="on" id="mOn" aria-pressed="false">ON: Spoiler-Sync</button></div>
+<button class="go" id="go" style="width:100%;margin-top:10px">▶ Start the match (demo, fictional T20)</button>
+</div>
+
+<div class="stage">
+<div><div class="tv"><div><small>YOUR TV · <span id="cS">0:00</span> (stadium <span id="cL">0:00</span>)</small><div id="scr" style="margin-top:8px">Press start.</div></div><small>This is what you can see.</small></div></div>
+<div class="phone"><div class="time">9:41</div><div class="pill" id="pill">Notifications live</div><div id="nl"></div><div class="n" id="mute"></div></div>
+</div>
+<div class="card"><div class="stat"><div><b id="s1" style="color:var(--bad)">0</b>spoilers that reached you early</div><div><b id="s2" style="color:var(--acc)">0</b>notifications held until safe</div></div></div>
+
+<div class="card">
+<p class="lbl"><span>Where the AI is</span></p>
+<p class="note" style="margin-top:0">AI reads each notification and decides whether it reveals something that has happened on the pitch but not yet on your screen, including hints like “Meteors celebrate as Rao walks off”. Unrelated alerts pass through.</p>
+</div>
+
+<div class="card">
+<p class="lbl"><span>Real vs. demo</span></p>
+<p class="note" style="margin-top:0"><b>Real today:</b> delaying a sports app’s own alerts. <b>Android + permission:</b> holding other apps’ notifications. <b>Not built:</b> reading private chats (muted only). The match here is simulated.</p>
+</div>
+</main>
+<script>
+const EV=[[11,"FOUR over cover"],[17,"SIX over long-on"],[23,"Rao caught at deep midwicket"],[37,"Sharma dropped at point"],[46,"Sharma bowled by a yorker"],[55,"SIX from Das"]];
+const NT=[[12,"Score app","FOUR! Rao drives through cover",0],[18.5,"Google","Cobras win chance up to 64% after Rao’s six",1],[24,"X (Twitter)","Trending now: Meteors celebrate as Rao walks off",2],[27,"Mom","Dinner at 9?",-1],[38,"CricNews","Chance missed: Sharma put down at point",3],[47,"Score app","WICKET! Sharma bowled by Brandt",4],[50,"Swiggy","Your order is 5 min away",-1],[57,"Sports Bulletin","Das launches Brandt over the rope, game on",5],[62,"Google","Cobras need 14 off 22 · win chance 58%",5]];
+let cls=NT.map(n=>({hold:n[3]>=0,ev:n[3],reason:n[3]>=0?"Reveals a moment your screen hasn’t shown yet.":""})),on=false,L=0,T=null;
+const $=id=>document.getElementById(id),D=()=>+$("delay").value,mm=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+$("delay").oninput=()=>$("dv").textContent=D();
+const seenN=new Set();function mode(v){on=v;seenN.clear();$("mOn").setAttribute("aria-pressed",v);$("mOff").setAttribute("aria-pressed",!v)}
+$("mOn").onclick=()=>mode(true);$("mOff").onclick=()=>mode(false);
+function relT(i){return cls[i].hold&&cls[i].ev>=0?EV[cls[i].ev][0]+D():NT[i][0]}
+function render(){const S=L-D();$("cL").textContent=mm(L);$("cS").textContent=mm(S);
+const seen=EV.filter(e=>e[0]<=S),last=seen[seen.length-1];$("scr").textContent=S<0?"Stream catching up…":last?"▶ "+last[1]:"Bowler walking back to his mark";
+const nl=$("nl");nl.innerHTML="";let early=0,held=0,heldNow=0;
+NT.forEach((n,i)=>{const c=cls[i],h=c.hold&&c.ev>=0,R=relT(i);
+if(!h){if(n[0]<=L)add(nl,n,"","");return}
+if(n[0]<=L)early++;
+if(!on){if(n[0]<=L)add(nl,n,"sp","⚠ Spoiler: your screen is "+Math.round(R-n[0])+"s behind this");}
+else{if(n[0]<=L&&R>L)heldNow++;if(R<=L){held++;add(nl,n,"rel","🔓 Released, you’ve now seen it · "+c.reason)}}});
+if(on&&heldNow>0){const p=document.createElement("div");p.className="n";p.textContent="🔒 "+heldNow+" alert"+(heldNow>1?"s":"")+" held until your screen catches up";nl.insertBefore(p,nl.firstChild)}
+const mu=$("mute");mu.style.display=on?"block":"none";if(on)mu.textContent="💬 Group chats muted for the match: "+Math.floor(L/18)+" new messages. Only the chat name is checked, message text is not used. Everything is still in WhatsApp; you’ll see a count at full time.";
+$("pill").textContent=on?"🛡 Spoiler-Sync ON":"No protection";$("pill").className="pill"+(on?"":" off");
+$("s1").textContent=on?0:early;$("s2").textContent=on?held+heldNow:0}
+function add(p,n,c,x){const e=document.createElement("div");e.className="n "+c;const k=n[2]+c;if(!seenN.has(k)){seenN.add(k);e.classList.add("a")}const b=document.createElement("b");b.textContent=n[1];e.append(b,n[2]);if(x){const m=document.createElement("em");m.textContent=x;e.appendChild(m)}p.insertBefore(e,p.firstChild)}
+$("go").onclick=async()=>{clearInterval(T);L=0;seenN.clear();$("go").disabled=true;$("go").textContent="AI is reading the notifications…";
+try{const res=await fetch("/api/classify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({delay:D(),events:EV.map(e=>e[1]),notifications:NT.map(n=>({app:n[1],text:n[2]}))})});const r=await res.json();if(Array.isArray(r.result)&&r.result.length===NT.length)cls=r.result.map(x=>({hold:!!x.hold&&Number.isInteger(x.ev)&&x.ev>=0&&x.ev<EV.length,ev:Number.isInteger(x.ev)?x.ev:-1,reason:String(x.reason||"Would have spoiled your screen.")}))}catch(e){}
+$("go").textContent="↻ Restart";$("go").disabled=false;T=setInterval(()=>{L+=.25;render();if(L>75+D())clearInterval(T)},250);render()};
+/* delay calibration */
+let ct=null,c0=0,hid=0,lit=false;
+$("calb").onclick=()=>{$("cal").style.display="block";$("cb1").className="b";$("cb2").className="b";$("ct").textContent="Get ready… tap when your TV shows the same moment as the phone buzz.";hid=Math.round(8+Math.random()*12);c0=Date.now();lit=false;clearInterval(ct);
+ct=setInterval(()=>{const t=(Date.now()-c0)/1000;if(t>=2)$("cb1").className="b lit";if(t>=2+hid){$("cb2").className="b lit";lit=true}if(t>60)clearInterval(ct)},100)};
+$("ctap").onclick=()=>{if(!lit){$("ct").textContent="Your TV hasn’t shown it yet. Wait for it to light up.";return}const d=Math.min(30,Math.max(5,Math.round((Date.now()-c0)/1000-2)));clearInterval(ct);$("delay").value=d;$("dv").textContent=d;$("ct").textContent="Your stream is "+d+"s behind. Saved.";};
+render();
+</script></body></html>
