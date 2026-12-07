@@ -43,6 +43,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <p class="sub">Your stream is 15 seconds behind the match. Your phone isn’t. Spoiler-Sync holds the notifications that would spoil what you haven’t seen yet, and lets everything else through.</p>
 
 <div class="card">
+<p class="lbl"><span>How to try it · about 1 minute per run</span></p>
+<p class="note" style="margin-top:0"><b>1.</b> Press Start in <b>OFF</b> and watch the phone: alerts reach you before your TV shows the moment. <b>2.</b> Switch to <b>ON</b>: the match restarts, the AI checks every notification, spoilers are held and released once your screen catches up. Optional: tap “Measure my delay” first.</p>
+</div>
+
+<div class="card">
 <p class="lbl"><span>1 · Measure your delay (once)</span><span>Delay: <b id="dv">15</b>s</span></p>
 <div class="row"><button class="ghost" id="calb">⏱ Measure my delay</button><span class="note" style="margin:0">or drag →</span><input id="delay" type="range" min="5" max="30" value="15" style="flex:1;min-width:110px;accent-color:var(--acc)"></div>
 <div class="cal" id="cal"><div class="box"><div class="b" id="cb1">📱 Phone buzz</div><div class="b" id="cb2">📺 Your TV</div></div><div id="ct" class="note">Tap the moment your TV shows the same ball your phone buzzed for.</div><button class="go" id="ctap">My TV just showed it</button></div>
@@ -73,11 +78,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <script>
 const EV=[[11,"FOUR over cover"],[17,"SIX over long-on"],[23,"Rao caught at deep midwicket"],[37,"Sharma dropped at point"],[46,"Sharma bowled by a yorker"],[55,"SIX from Das"]];
 const NT=[[12,"Score app","FOUR! Rao drives through cover",0],[18.5,"Google","Cobras win chance up to 64% after Rao’s six",1],[24,"X (Twitter)","Trending now: Meteors celebrate as Rao walks off",2],[27,"Mom","Dinner at 9?",-1],[38,"CricNews","Chance missed: Sharma put down at point",3],[47,"Score app","WICKET! Sharma bowled by Brandt",4],[50,"Swiggy","Your order is 5 min away",-1],[57,"Sports Bulletin","Das launches Brandt over the rope, game on",5],[62,"Google","Cobras need 14 off 22 · win chance 58%",5]];
-let cls=NT.map(n=>({hold:n[3]>=0,ev:n[3],reason:n[3]>=0?"Reveals a moment your screen hasn’t shown yet.":""})),on=false,L=0,T=null;
+const DEF=()=>NT.map(n=>({hold:n[3]>=0,ev:n[3],reason:n[3]>=0?"Reveals a moment your screen hasn’t shown yet.":""}));let cls=DEF(),on=false,L=0,T=null,started=false;
+EV.forEach(e=>e[0]=Math.round(e[0]*6)/10);NT.forEach(n=>n[0]=Math.round(n[0]*6)/10);
 const $=id=>document.getElementById(id),D=()=>+$("delay").value,mm=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 $("delay").oninput=()=>$("dv").textContent=D();
 const seenN=new Set();function mode(v){on=v;seenN.clear();$("mOn").setAttribute("aria-pressed",v);$("mOff").setAttribute("aria-pressed",!v)}
-$("mOn").onclick=()=>mode(true);$("mOff").onclick=()=>mode(false);
+$("mOn").onclick=()=>{mode(true);if(started)$("go").click()};$("mOff").onclick=()=>{mode(false);if(started)$("go").click()};
 function relT(i){return cls[i].hold&&cls[i].ev>=0?EV[cls[i].ev][0]+D():NT[i][0]}
 function render(){const S=L-D();$("cL").textContent=mm(L);$("cS").textContent=mm(S);
 const seen=EV.filter(e=>e[0]<=S),last=seen[seen.length-1];$("scr").textContent=S<0?"Stream catching up…":last?"▶ "+last[1]:"Bowler walking back to his mark";
@@ -85,16 +91,16 @@ const nl=$("nl");nl.innerHTML="";let early=0,held=0,heldNow=0;
 NT.forEach((n,i)=>{const c=cls[i],h=c.hold&&c.ev>=0,R=relT(i);
 if(!h){if(n[0]<=L)add(nl,n,"","");return}
 if(n[0]<=L)early++;
-if(!on){if(n[0]<=L)add(nl,n,"sp","⚠ Spoiler: your screen is "+Math.round(R-n[0])+"s behind this");}
+if(!on){if(n[0]<=L)add(nl,n,"sp","⚠ Demo note: this beat your screen by "+Math.round(R-n[0])+"s");}
 else{if(n[0]<=L&&R>L)heldNow++;if(R<=L){held++;add(nl,n,"rel","🔓 Released, you’ve now seen it · "+c.reason)}}});
 if(on&&heldNow>0){const p=document.createElement("div");p.className="n";p.textContent="🔒 "+heldNow+" alert"+(heldNow>1?"s":"")+" held until your screen catches up";nl.insertBefore(p,nl.firstChild)}
-const mu=$("mute");mu.style.display=on?"block":"none";if(on)mu.textContent="💬 Group chats muted for the match: "+Math.floor(L/18)+" new messages. Only the chat name is checked, message text is not used. Everything is still in WhatsApp; you’ll see a count at full time.";
+const mu=$("mute");mu.style.display=on?"block":"none";if(on)mu.textContent="💬 Group chats muted for the match: "+Math.floor(L/11)+" new messages. Only the chat name is checked, message text is not used. Everything is still in WhatsApp; you’ll see a count at full time.";
 $("pill").textContent=on?"🛡 Spoiler-Sync ON":"No protection";$("pill").className="pill"+(on?"":" off");
 $("s1").textContent=on?0:early;$("s2").textContent=on?held+heldNow:0}
 function add(p,n,c,x){const e=document.createElement("div");e.className="n "+c;const k=n[2]+c;if(!seenN.has(k)){seenN.add(k);e.classList.add("a")}const b=document.createElement("b");b.textContent=n[1];e.append(b,n[2]);if(x){const m=document.createElement("em");m.textContent=x;e.appendChild(m)}p.insertBefore(e,p.firstChild)}
-$("go").onclick=async()=>{clearInterval(T);L=0;seenN.clear();$("go").disabled=true;$("go").textContent="AI is reading the notifications…";
-$("aist").textContent="Asking the AI…";try{const res=await fetch("/api/classify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({delay:D(),events:EV.map(e=>e[1]),notifications:NT.map(n=>({app:n[1],text:n[2]}))})});const r=await res.json();if(Array.isArray(r.result)&&r.result.length===NT.length){cls=r.result.map(x=>({hold:!!x.hold&&Number.isInteger(x.ev)&&x.ev>=0&&x.ev<EV.length,ev:Number.isInteger(x.ev)?x.ev:-1,reason:String(x.reason||"Would have spoiled your screen.")}));$("aist").textContent="✅ AI classified all "+NT.length+" notifications."}else $("aist").textContent="⚠ AI unavailable, using built-in labels. "+(r.error||"HTTP "+res.status)}catch(e){$("aist").textContent="⚠ AI unavailable, using built-in labels. "+e.message}
-$("go").textContent="↻ Restart";$("go").disabled=false;T=setInterval(()=>{L+=.25;render();if(L>75+D())clearInterval(T)},250);render()};
+$("go").onclick=async()=>{clearInterval(T);L=0;seenN.clear();$("go").disabled=true;started=true;cls=DEF();$("aist").textContent="";$("go").textContent=on?"AI is reading the notifications…":"Starting…";
+if(on){$("aist").textContent="Asking the AI…";try{const res=await fetch("/api/classify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({delay:D(),events:EV.map(e=>e[1]),notifications:NT.map(n=>({app:n[1],text:n[2]}))})});const r=await res.json();if(Array.isArray(r.result)&&r.result.length===NT.length){cls=r.result.map(x=>({hold:!!x.hold&&Number.isInteger(x.ev)&&x.ev>=0&&x.ev<EV.length,ev:Number.isInteger(x.ev)?x.ev:-1,reason:String(x.reason||"Would have spoiled your screen.")}));$("aist").textContent="🤖 AI checked "+NT.length+" incoming notifications for spoilers"}else $("aist").textContent="⚠ AI unavailable, using built-in labels. "+(r.error||"HTTP "+res.status)}catch(e){$("aist").textContent="⚠ AI unavailable, using built-in labels. "+e.message}}
+$("go").textContent="↻ Restart";$("go").disabled=false;T=setInterval(()=>{L+=.25;render();if(L>40+D())clearInterval(T)},250);render()};
 /* delay calibration */
 let ct=null,c0=0,hid=0,lit=false;
 $("calb").onclick=()=>{$("cal").style.display="block";$("cb1").className="b";$("cb2").className="b";$("ct").textContent="Get ready… tap when your TV shows the same moment as the phone buzz.";hid=Math.round(8+Math.random()*12);c0=Date.now();lit=false;clearInterval(ct);
