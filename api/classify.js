@@ -25,9 +25,10 @@ Notifications:
       })
     });
     const data = await r.json();
+    if (!r.ok) return res.status(502).json({ error: (data.error && data.error.message) || ("Gemini HTTP " + r.status) });
     const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").replace(/```json|```/g, "").trim();
     return res.status(200).json({ result: JSON.parse(text) });
   } catch (e) {
-    return res.status(502).json({ error: "AI call failed" });
+    return res.status(502).json({ error: "AI call failed: " + e.message });
   }
 }

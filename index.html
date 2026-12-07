@@ -51,7 +51,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <div class="card">
 <p class="lbl"><span>2 · Switch Spoiler-Sync</span></p>
 <div class="sw"><button class="off" id="mOff" aria-pressed="true">OFF: phone as usual</button><button class="on" id="mOn" aria-pressed="false">ON: Spoiler-Sync</button></div>
-<button class="go" id="go" style="width:100%;margin-top:10px">▶ Start the match (demo, fictional T20)</button>
+<button class="go" id="go" style="width:100%;margin-top:10px">▶ Start the match (demo, fictional T20)</button><div class="note" id="aist"></div>
 </div>
 
 <div class="stage">
@@ -93,7 +93,7 @@ $("pill").textContent=on?"🛡 Spoiler-Sync ON":"No protection";$("pill").classN
 $("s1").textContent=on?0:early;$("s2").textContent=on?held+heldNow:0}
 function add(p,n,c,x){const e=document.createElement("div");e.className="n "+c;const k=n[2]+c;if(!seenN.has(k)){seenN.add(k);e.classList.add("a")}const b=document.createElement("b");b.textContent=n[1];e.append(b,n[2]);if(x){const m=document.createElement("em");m.textContent=x;e.appendChild(m)}p.insertBefore(e,p.firstChild)}
 $("go").onclick=async()=>{clearInterval(T);L=0;seenN.clear();$("go").disabled=true;$("go").textContent="AI is reading the notifications…";
-try{const res=await fetch("/api/classify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({delay:D(),events:EV.map(e=>e[1]),notifications:NT.map(n=>({app:n[1],text:n[2]}))})});const r=await res.json();if(Array.isArray(r.result)&&r.result.length===NT.length)cls=r.result.map(x=>({hold:!!x.hold&&Number.isInteger(x.ev)&&x.ev>=0&&x.ev<EV.length,ev:Number.isInteger(x.ev)?x.ev:-1,reason:String(x.reason||"Would have spoiled your screen.")}))}catch(e){}
+$("aist").textContent="Asking the AI…";try{const res=await fetch("/api/classify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({delay:D(),events:EV.map(e=>e[1]),notifications:NT.map(n=>({app:n[1],text:n[2]}))})});const r=await res.json();if(Array.isArray(r.result)&&r.result.length===NT.length){cls=r.result.map(x=>({hold:!!x.hold&&Number.isInteger(x.ev)&&x.ev>=0&&x.ev<EV.length,ev:Number.isInteger(x.ev)?x.ev:-1,reason:String(x.reason||"Would have spoiled your screen.")}));$("aist").textContent="✅ AI classified all "+NT.length+" notifications."}else $("aist").textContent="⚠ AI unavailable, using built-in labels. "+(r.error||"HTTP "+res.status)}catch(e){$("aist").textContent="⚠ AI unavailable, using built-in labels. "+e.message}
 $("go").textContent="↻ Restart";$("go").disabled=false;T=setInterval(()=>{L+=.25;render();if(L>75+D())clearInterval(T)},250);render()};
 /* delay calibration */
 let ct=null,c0=0,hid=0,lit=false;
